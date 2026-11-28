@@ -13,6 +13,7 @@ export default function EditorPage() {
   const [lunaPlayer, setLunaPlayer] = useState("")
 
   const [loading, setLoading] = useState(false)
+  const [renderSubmitted, setRenderSubmitted] = useState(false)
 
   const [downloadUrl, setDownloadUrl] = useState("")
   const [youtubeUrl, setYoutubeUrl] = useState("")
@@ -74,46 +75,66 @@ export default function EditorPage() {
   }
 
   useEffect(() => {
+    if (!renderSubmitted) return
 
-    if (!loading) return
+    let stopped = false
 
-    const interval = setInterval(async () => {
-
+    async function pollStatus() {
       try {
-
         const status = await getRenderStatus()
+        if (stopped) return
 
-        setRenderStage(status.stage || "Rendering")
-        setRenderProgress(status.progress || 0)
+        const reportedProgress = Number(status.progress)
+        const progress = Number.isFinite(reportedProgress)
+          ? Math.max(0, Math.min(100, Math.round(reportedProgress)))
+          : 0
 
-        if (status.error) {
-          setRenderError(status.error)
-        }
+        setRenderStage(status.stage || (status.is_rendering ? "Rendering..." : ""))
+        setRenderProgress(progress)
+        setRenderError(status.error || null)
 
-        if (status.complete) {
+        if (!status.is_rendering) {
+          if (status.error) {
+            setRenderStage(status.stage || "Render failed")
+          } else if (status.download_url) {
+            const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || ""
+            const relativeUrl = String(status.download_url)
+            const downloadUrl = /^https?:\/\//i.test(relativeUrl)
+              ? relativeUrl
+              : `${apiBase}${relativeUrl.startsWith("/") ? "" : "/"}${relativeUrl}`
+
+            setDownloadUrl(downloadUrl)
+            setRenderStage(status.stage || "Render complete!")
+            setRenderProgress(100)
+
+            if (status.output_filename) {
+              setOutputFilename(status.output_filename)
+            }
+          } else {
+            setRenderStage(status.stage || "Render stopped")
+            setRenderError("The render stopped before producing an output.")
+          }
 
           setLoading(false)
-
-          if (status.download_url) {
-            setDownloadUrl(status.download_url)
-          }
-
-          if (status.output_filename) {
-            setOutputFilename(status.output_filename)
-          }
-
-          clearInterval(interval)
+          setRenderSubmitted(false)
         }
-
-      } catch (err) {
-        console.error(err)
+      } catch (error) {
+        if (!stopped) {
+          console.error("Failed to fetch render status:", error)
+        }
       }
+    }
 
-    }, 1000)
+    const interval = setInterval(() => {
+      void pollStatus()
+    }, 750)
+    void pollStatus()
 
-    return () => clearInterval(interval)
-
-  }, [loading])
+    return () => {
+      stopped = true
+      clearInterval(interval)
+    }
+  }, [renderSubmitted])
 
   return (
     <EditorShell
@@ -136,6 +157,7 @@ export default function EditorPage() {
       setLunaPlayer={setLunaPlayer}
       loading={loading}
       setLoading={setLoading}
+      setRenderSubmitted={setRenderSubmitted}
       downloadUrl={downloadUrl}
       setDownloadUrl={setDownloadUrl}
       youtubeUrl={youtubeUrl}

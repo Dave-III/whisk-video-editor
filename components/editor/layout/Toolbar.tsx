@@ -14,7 +14,7 @@ export default function Toolbar() {
     ">
 
       <h1 className="
-        text-2xl
+        text-3xl
         font-bold
         tracking-wide
         text-white

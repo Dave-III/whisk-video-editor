@@ -23,6 +23,7 @@ type Props = {
 
   loading: boolean
   setLoading: (value: boolean) => void
+  setRenderSubmitted: (value: boolean) => void
 
   downloadUrl: string
   setDownloadUrl: (value: string) => void

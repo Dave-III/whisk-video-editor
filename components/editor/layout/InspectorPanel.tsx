@@ -25,6 +25,7 @@ export default function InspectorPanel({
 }: Props) {
 
     const [copied, setCopied] = useState(false)
+    const safeProgress = Math.max(0, Math.min(100, Math.round(renderProgress || 0)))
 
   return (
 
@@ -44,19 +45,22 @@ export default function InspectorPanel({
           {renderStage}
         </div>
 
-        <div className="h-2 w-full rounded-full bg-zinc-800 overflow-hidden">
-
+        <div
+          className="h-2 w-full rounded-full bg-zinc-800 overflow-hidden"
+          role="progressbar"
+          aria-label="Render progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={safeProgress}
+        >
           <div
-            className="h-full bg-blue-500 transition-all duration-1000 ease-in-out"
-            style={{
-              width: `${renderProgress}%`
-            }}
+            className="h-full bg-blue-500 transition-all duration-500 ease-out"
+            style={{ width: `${safeProgress}%` }}
           />
-
         </div>
 
         <div className="text-xs text-zinc-500 mt-2">
-          {renderProgress}%
+          {safeProgress}%
         </div>
 
       </div>
