@@ -27,6 +27,13 @@ export default function EditorPage() {
 
   const [copied, setCopied] = useState(false)
 
+  const downloadBaseName =
+    `${levelName}_${runTime}`
+      .replace(/\s+/g, "_")
+      .replace(/[^A-Za-z0-9_.-]+/g, "_")
+      .replace(/^[_.-]+|[_.-]+$/g, "")
+      .slice(0, 100) || "whisk-render"
+
   async function handleYoutubeUpload() {
 
     if (!outputFilename) return
@@ -164,7 +171,7 @@ export default function EditorPage() {
       setYoutubeUrl={setYoutubeUrl}
       outputFilename={outputFilename}
       setOutputFilename={setOutputFilename}
-      generatedTitle={`${levelName.replaceAll(" ", "_")}_${runTime}`}
+      generatedTitle={downloadBaseName}
       onGenerateYoutube={handleYoutubeUpload}
     />
   )

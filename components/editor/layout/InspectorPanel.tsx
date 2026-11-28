@@ -77,7 +77,7 @@ export default function InspectorPanel({
 
         <a
           href={downloadUrl}
-          download={`${generatedTitle} Rendered.mp4`}
+          download={`${generatedTitle}.mp4`}
           className="
             block
             w-full
