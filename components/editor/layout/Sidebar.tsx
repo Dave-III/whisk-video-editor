@@ -32,6 +32,7 @@ type Props = {
   loading: boolean
   setLoading: (value: boolean) => void
   setRenderSubmitted: (value: boolean) => void
+  setRenderJobId: (value: string) => void
 
   setDownloadUrl: (value: string) => void
   setYoutubeUrl: (value: string) => void
@@ -67,6 +68,7 @@ export default function Sidebar({
   loading,
   setLoading,
   setRenderSubmitted,
+  setRenderJobId,
 
   setDownloadUrl,
   setYoutubeUrl,
@@ -119,7 +121,7 @@ export default function Sidebar({
       setDownloadUrl("")
       setOutputFilename("")
 
-      await renderVideo(
+      const result = await renderVideo(
         clip1,
         clip2,
         clip1Url,
@@ -128,6 +130,7 @@ export default function Sidebar({
         `${levelName}_${runTime}`
       )
 
+      setRenderJobId(result.job_id)
       setRenderSubmitted(true)
     } catch (error: any) {
       console.error("Render submission failed:", error)

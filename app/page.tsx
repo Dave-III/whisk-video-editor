@@ -14,6 +14,7 @@ export default function EditorPage() {
 
   const [loading, setLoading] = useState(false)
   const [renderSubmitted, setRenderSubmitted] = useState(false)
+  const [renderJobId, setRenderJobId] = useState("")
 
   const [downloadUrl, setDownloadUrl] = useState("")
   const [youtubeUrl, setYoutubeUrl] = useState("")
@@ -82,13 +83,13 @@ export default function EditorPage() {
   }
 
   useEffect(() => {
-    if (!renderSubmitted) return
+    if (!renderSubmitted || !renderJobId) return
 
     let stopped = false
 
     async function pollStatus() {
       try {
-        const status = await getRenderStatus()
+        const status = await getRenderStatus(renderJobId)
         if (stopped) return
 
         const reportedProgress = Number(status.progress)
@@ -141,7 +142,7 @@ export default function EditorPage() {
       stopped = true
       clearInterval(interval)
     }
-  }, [renderSubmitted])
+  }, [renderSubmitted, renderJobId])
 
   return (
     <EditorShell
@@ -165,6 +166,7 @@ export default function EditorPage() {
       loading={loading}
       setLoading={setLoading}
       setRenderSubmitted={setRenderSubmitted}
+      setRenderJobId={setRenderJobId}
       downloadUrl={downloadUrl}
       setDownloadUrl={setDownloadUrl}
       youtubeUrl={youtubeUrl}
