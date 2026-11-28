@@ -97,9 +97,9 @@ export default function EditorPage() {
           if (status.error) {
             setRenderStage(status.stage || "Render failed")
           } else if (status.download_url) {
-            const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\\/+$/, "") || ""
+            const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || ""
             const relativeUrl = String(status.download_url)
-            const downloadUrl = /^https?:\\/\\//i.test(relativeUrl)
+            const downloadUrl = /^https?:\/\//i.test(relativeUrl)
               ? relativeUrl
               : `${apiBase}${relativeUrl.startsWith("/") ? "" : "/"}${relativeUrl}`
 
