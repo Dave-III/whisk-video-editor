@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useMemo } from "react"
-import { renderVideo, getRenderStatus } from "@/services/renderStatusService"
+import { useMemo } from "react"
+import { renderVideo } from "@/services/renderStatusService"
 import { useEditorStore } from "@/store/editorStore"
 
 
@@ -31,6 +31,7 @@ type Props = {
 
   loading: boolean
   setLoading: (value: boolean) => void
+  setRenderSubmitted: (value: boolean) => void
 
   setDownloadUrl: (value: string) => void
   setYoutubeUrl: (value: string) => void
@@ -65,6 +66,7 @@ export default function Sidebar({
 
   loading,
   setLoading,
+  setRenderSubmitted,
 
   setDownloadUrl,
   setYoutubeUrl,
@@ -89,61 +91,6 @@ export default function Sidebar({
     return `${levelName} ${runTime} | Foam: ${foamPlayer} | Luna: ${lunaPlayer}`
   }, [levelName, runTime, foamPlayer, lunaPlayer])
 
-  useEffect(() => {
-
-    if (!loading) return
-
-    const interval = setInterval(async () => {
-
-      try {
-
-        const status = await getRenderStatus()
-
-        setRenderStage(status.stage)
-
-        setRenderProgress(status.progress)
-
-        setRenderError(status.error)
-
-        if (!status.is_rendering) {
-          if (status.download_url) {
-
-            setDownloadUrl(
-              `${process.env.NEXT_PUBLIC_API_URL}${status.download_url}`
-            )
-
-          }
-
-          if (status.output_filename) {
-
-            setOutputFilename(
-              status.output_filename
-            )
-
-          }
-
-          setLoading(false)
-          clearInterval(interval)
-
-        }
-
-      } catch (error) {
-
-        console.error(error)
-
-      }
-
-    }, 500)
-
-    return () => clearInterval(interval)
-
-  }, [
-    loading,
-    setRenderStage,
-    setRenderProgress,
-    setRenderError,
-  ])
-
   async function handleRender() {
     if (loading) return; // guard against duplicate calls
 
@@ -164,7 +111,10 @@ export default function Sidebar({
       }
 
       setLoading(true)
-      setRenderError(null)  // clear any previous error
+      setRenderSubmitted(false)
+      setRenderStage("Submitting clips...")
+      setRenderProgress(5)
+      setRenderError(null)
       setYoutubeUrl("")
       setDownloadUrl("")
       setOutputFilename("")
@@ -178,12 +128,14 @@ export default function Sidebar({
         `${levelName}_${runTime}`
       )
 
+      setRenderSubmitted(true)
     } catch (error: any) {
-      console.error("FULL ERROR:", error)
-      alert(
-        error?.message ||
-        "Unknown render error"
-      )
+      console.error("Render submission failed:", error)
+      setRenderSubmitted(false)
+      setLoading(false)
+      setRenderStage("Error")
+      setRenderProgress(0)
+      setRenderError(error?.message || "Unknown render error")
     }
   }
 
@@ -211,12 +163,6 @@ export default function Sidebar({
             "
           />
 
-          {clip1 && (
-            <div className="mt-2 text-xs text-green-400 break-all">
-              {clip1.name}
-            </div>
-          )}
-
           <input
             type="text"
             placeholder="Or paste Clip 1 URL"
@@ -242,12 +188,6 @@ export default function Sidebar({
               file:cursor-pointer cursor-pointer
             "
           />
-
-          {clip2 && (
-            <div className="mt-2 text-xs text-green-400 break-all">
-              {clip2.name}
-            </div>
-          )}
 
           <input
             type="text"
