@@ -1,7 +1,7 @@
 import "./globals.css"
 
 export const metadata = {
-  title: "Whisk Render | Double Dusk",
+  title: "Whisk Render",
   description: "Create and publish polished Whisk gameplay renders.",
 }
 
