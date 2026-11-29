@@ -17,23 +17,25 @@ export default function Toolbar() {
       shadow-black/20
     ">
 
-      <Image
-        src="/whisk-logo.png"
-        alt="Whisk game logo"
-        width={640}
-        height={360}
-        priority
-        className="h-9 w-auto object-contain sm:h-11"
-      />
-
       <h1 className="
+        flex
+        items-center
+        gap-3
         text-xl
         sm:text-3xl
         font-bold
         tracking-wide
         text-white
       ">
-        Whisk Video Editor
+        <Image
+          src="/whisk-logo.png"
+          alt="Whisk"
+          width={640}
+          height={360}
+          priority
+          className="h-9 w-auto shrink-0 object-contain sm:h-11"
+        />
+        <span>Video Editor</span>
       </h1>
 
     </div>
