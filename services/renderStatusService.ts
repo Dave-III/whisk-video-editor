@@ -4,10 +4,10 @@ if (!API_URL) {
   throw new Error("NEXT_PUBLIC_API_URL is not defined")
 }
 
-export async function getRenderStatus() {
+export async function getRenderStatus(jobId: string) {
 
   const response = await fetch(
-    `${API_URL}/render-status`
+    `${API_URL}/render-status?job_id=${encodeURIComponent(jobId)}`
   )
 
   if (!response.ok) {
